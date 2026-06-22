@@ -49,3 +49,25 @@ The pipeline runs entirely within the GCP free tier: synthetic fare data → Big
 ```
 
 Data flows one direction: ingestion → transforms → ML → API → dashboard. Changes to upstream schemas must propagate downstream; see `AI_WORKFLOW.md` for cross-layer change protocol.
+
+---
+
+## How It Works
+
+**1. Fare Data** — A synthetic generator simulates daily fare snapshots for 15+ APAC routes (SIN-KUL, HND-NRT, BKK-DMK, KUL-PEN, etc.) with realistic patterns: carrier price tiers, day-of-week effects, and volatility clusters around holidays. Each row is a `(route, departure_date, snapshot_date, price_usd, carrier)` observation written to BigQuery.
+
+**2. Feature Engineering (dbt)** — Raw observations are transformed into features the model can learn from: `days_to_departure`, 7-day price lag, 30-day rolling volatility, and `price_direction_label` (`UP` if price rose >+3%, `DOWN` if it fell >-3%, `FLAT` between those thresholds).
+
+**3. ML Model (BigQuery ML)** — A gradient-boosted tree classifier is trained on historical features to predict one of three classes: UP, DOWN, or FLAT. The model achieves ~52% accuracy across all classes, beating the dominant-class baseline (always-FLAT at ~19%) by roughly 2.7×. A daily scheduled query writes predictions to the serving table.
+
+**4. Recommendation (FastAPI)** — The serving layer maps `predicted_class + confidence` to a verdict:
+
+- **BUY NOW** — high-confidence (≥65%) UP prediction: fares are likely to rise, lock in the current price.
+- **WAIT** — high-confidence (≥65%) DOWN prediction: fares are likely to drop, hold off.
+- **WATCH** — low-confidence prediction or FLAT: not enough signal, check back tomorrow.
+
+  Confidence below 65% defers to WATCH — the system is honest about uncertainty rather than guessing.
+
+**5. CFAR Fee Estimate** — Prediction confidence is fed through a risk-multiplier lookup table to produce a CFAR insurance fee estimate. Higher confidence in a price increase → higher multiplier → higher insurance cost. This connects ML prediction infrastructure directly to insurance pricing without requiring actuarial claims data (a v1 simplification; replaceable with a trained model in v2).
+
+**6. Dashboard (React)** — Five components: route search, verdict card with flip-reveal animation, price trend chart with predicted band, APAC heatmap of route volatility, and CFAR fee calculator. Recharts renders the trend line; Tailwind CSS references design tokens from a single source of truth.
