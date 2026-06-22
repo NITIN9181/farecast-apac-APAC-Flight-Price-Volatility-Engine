@@ -1,0 +1,19 @@
+services:
+  api:
+    build: ./api
+    ports:
+      - "8000:8000"
+    environment:
+      - GCP_PROJECT=${GCP_PROJECT:-dev-project}
+    volumes:
+      - ${GOOGLE_APPLICATION_CREDENTIALS:-./sa.json}:/sa.json:ro
+    command: uvicorn main:app --host 0.0.0.0 --port 8000
+
+  dashboard:
+    build: ./dashboard
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_HOST=http://api:8000
+    depends_on:
+      - api
