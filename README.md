@@ -143,3 +143,74 @@ npm run dev
 ```
 
 Opens at `http://localhost:5173`. Select a route, see the verdict with confidence score, explore the trend chart and heatmap, and calculate CFAR fee estimates.
+
+---
+
+## Environment Variables
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `GCP_PROJECT` | Yes | — | GCP project ID for BigQuery |
+| `GOOGLE_APPLICATION_CREDENTIALS` | For local dev | — | Path to service account JSON key |
+| `API_HOST` | Dashboard only | `http://localhost:8000` | Base URL for the FastAPI serving layer |
+
+---
+
+## Testing
+
+### API (31 tests, all passing)
+
+```bash
+cd api
+pytest -v
+```
+
+Tests cover: CFAR multiplier boundary conditions, recommendation mapping at confidence thresholds, endpoint HTTP codes and error envelopes, health freshness check, and heatmap/trend response shapes. All API tests mock BigQuery calls.
+
+### Dashboard
+
+```bash
+cd dashboard
+npm test
+```
+
+### dbt
+
+```bash
+cd data/dbt
+dbt test
+```
+
+Validates column assertions: not-null checks on `price_usd`, accepted values for `price_direction_label` (`UP` / `DOWN` / `FLAT`), and referential integrity.
+
+---
+
+## v1 Simplifications
+
+This project is honest about its v1 scope. The following are documented simplifications that would be productionized in v2:
+
+| Area | v1 Approach | v2 Target |
+|---|---|---|
+| **Data source** | Synthetic fare generator (realistic patterns but not live) | Amadeus Self-Service API or Duffel |
+| **CFAR multiplier** | Static lookup table keyed by confidence + days-to-departure | Trained model on booking-outcome data |
+| **Fare classes** | Economy only | Business, first class |
+| **Currency** | USD only | Local currencies (SGD, JPY, THB, IDR, MYR) |
+| **Route list** | Static YAML config (15 routes) | Auto-discovery from fare API coverage |
+| **Model retraining** | Weekly full retrain (`CREATE OR REPLACE MODEL`) | Incremental training with data drift detection |
+| **Caching** | Single-instance in-memory, TTL 1 hour | Distributed cache (Redis / Cloud Memorystore) |
+
+---
+
+## Why CFAR?
+
+Cancel-for-Any-Reason insurance pricing depends on the probability of a claim being filed. When a traveler buys CFAR coverage, the insurer is on the hook if the trip is cancelled for any unlisted reason — and the largest driver of cancellation is a price drop after booking.
+
+This project demonstrates that price-prediction confidence is a natural input to CFAR pricing: the more confident the model is that fares will rise (BUY NOW), the lower the cancellation risk, and the cheaper the insurance. Conversely, a predicted price drop (WAIT) signals higher cancellation risk and a higher premium.
+
+The current CFAR estimate uses a static multiplier lookup table keyed by confidence and days-to-departure — a v1 simplification that will be replaced by a trained model once booking-outcome data is available.
+
+---
+
+## License
+
+MIT. Not intended for production use.
