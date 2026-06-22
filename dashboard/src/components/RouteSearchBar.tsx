@@ -81,6 +81,21 @@ export default function RouteSearchBar({ onSearch, loading, initialRoute }: Prop
         >
           {loading ? "..." : "Check fare"}
         </button>
+        {(origin || destination || departureDate) && (
+          <button
+            type="button"
+            className="search-clear"
+            onClick={() => {
+              setOrigin("");
+              setDestination("");
+              setDepartureDate("");
+              setCurrentFare("");
+            }}
+            aria-label="Clear search"
+          >
+            ✕
+          </button>
+        )}
       </div>
 
       <style>{`
@@ -159,6 +174,24 @@ export default function RouteSearchBar({ onSearch, loading, initialRoute }: Prop
         .search-submit:disabled {
           opacity: 0.4;
           cursor: not-allowed;
+        }
+        .search-clear {
+          background: transparent;
+          border: 1px solid rgba(139, 149, 161, 0.3);
+          border-radius: var(--border-radius-base);
+          color: var(--fog);
+          padding: 8px 12px;
+          cursor: pointer;
+          font-size: 14px;
+          transition: color 120ms ease, border-color 120ms ease;
+        }
+        .search-clear:hover {
+          color: white;
+          border-color: var(--fog);
+        }
+        .search-clear:focus-visible {
+          outline: 2px solid var(--flap-amber);
+          outline-offset: 2px;
         }
         .search-submit:focus-visible {
           outline: 2px solid var(--flap-amber);
