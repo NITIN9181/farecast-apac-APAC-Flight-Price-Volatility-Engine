@@ -15,12 +15,16 @@ export default function RouteSearchBar({ onSearch, loading, initialRoute }: Prop
   const [departureDate, setDepartureDate] = useState("");
   const [currentFare, setCurrentFare] = useState("");
 
+  const iataRegex = /^[A-Z]{3}$/;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!origin || !destination || !departureDate) return;
+    const originClean = origin.toUpperCase().trim();
+    const destClean = destination.toUpperCase().trim();
+    if (!iataRegex.test(originClean) || !iataRegex.test(destClean) || !departureDate) return;
     onSearch({
-      origin: origin.toUpperCase().trim(),
-      destination: destination.toUpperCase().trim(),
+      origin: originClean,
+      destination: destClean,
       departureDate,
       currentFare: currentFare ? Number(currentFare) : undefined,
     });
