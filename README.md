@@ -71,3 +71,75 @@ Data flows one direction: ingestion → transforms → ML → API → dashboard.
 **5. CFAR Fee Estimate** — Prediction confidence is fed through a risk-multiplier lookup table to produce a CFAR insurance fee estimate. Higher confidence in a price increase → higher multiplier → higher insurance cost. This connects ML prediction infrastructure directly to insurance pricing without requiring actuarial claims data (a v1 simplification; replaceable with a trained model in v2).
 
 **6. Dashboard (React)** — Five components: route search, verdict card with flip-reveal animation, price trend chart with predicted band, APAC heatmap of route volatility, and CFAR fee calculator. Recharts renders the trend line; Tailwind CSS references design tokens from a single source of truth.
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- Python 3.12+
+- Node.js 20+
+- GCP project with BigQuery enabled
+- Service account key with BigQuery read/write permissions
+
+### 1. Data Ingestion
+
+```bash
+# Set up Python
+cd data/ingestion
+pip install -r requirements.txt
+
+# Generate synthetic fare data (replaces decommissioned Amadeus test API)
+export GCP_PROJECT=your-project-id
+export GOOGLE_APPLICATION_CREDENTIALS=/path/to/sa-key.json
+python generate_synthetic.py --backfill
+```
+
+The generator creates realistic APAC fare patterns: U-shaped price curves, festival spikes (Songkran, Diwali, Golden Week), and route-specific volatility. See `data/ingestion/README.md` for details.
+
+### 2. dbt Transforms
+
+```bash
+cd data/dbt
+dbt deps
+dbt run
+```
+
+This builds `flight_fares_processed`, `route_volatility_30d`, and `route_price_history` from the raw data. The staging layer casts columns; the intermediate layer adds window features (7-day lag, 30-day stddev); the mart layer produces the final cleaned table with `price_direction_label`.
+
+### 3. ML Model
+
+Run these BigQuery queries in order. Each query takes ~30 seconds on free-tier slot capacity.
+
+```bash
+bq query --use_legacy_sql=false --parameter='train_cutoff_date:DATE:2026-05-01' "$(cat ml/train.sql)"
+bq query --use_legacy_sql=false --parameter='eval_start_date:DATE:2026-05-01' "$(cat ml/evaluate.sql)"
+bq query --use_legacy_sql=false "$(cat ml/predict.sql)"
+```
+
+### 4. API Server
+
+```bash
+cd api
+pip install -r requirements.txt
+uvicorn main:app --reload
+```
+
+Available at `http://localhost:8000`. Try:
+
+```bash
+curl http://localhost:8000/v1/recommendation?route=SIN-KUL&departure_date=2026-07-15
+curl http://localhost:8000/v1/routes/heatmap
+curl http://localhost:8000/v1/routes/SIN-KUL/trend?departure_date=2026-07-15
+```
+
+### 5. Dashboard
+
+```bash
+cd dashboard
+npm install
+npm run dev
+```
+
+Opens at `http://localhost:5173`. Select a route, see the verdict with confidence score, explore the trend chart and heatmap, and calculate CFAR fee estimates.
