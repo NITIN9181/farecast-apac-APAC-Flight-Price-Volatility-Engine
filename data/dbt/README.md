@@ -1,15 +1,21 @@
-Welcome to your new dbt project!
+# dbt Transforms — farecast-apac
 
-### Using the starter project
+Transforms raw fare snapshots into feature-engineered tables for BQML training and API serving.
 
-Try running the following commands:
-- dbt run
-- dbt test
+## Models
 
+| Layer | Model | Description |
+|---|---|---|
+| Staging | `stg_flight_fares` | Column renaming and type casting from raw |
+| Intermediate | `int_flight_fares_windowed` | 7-day lag, 30-day stddev window functions |
+| Mart | `flight_fares_processed` | Cleaned table with `price_direction_label` for ML |
+| Mart | `route_volatility_30d` | Per-route volatility aggregation for heatmap |
+| Mart | `route_price_history` | Daily price series for trend chart |
 
-### Resources:
-- Learn more about dbt [in the docs](https://docs.getdbt.com/docs/introduction)
-- Check out [Discourse](https://discourse.getdbt.com/) for commonly asked questions and answers
-- Join the [chat](https://community.getdbt.com/) on Slack for live discussions and support
-- Find [dbt events](https://events.getdbt.com) near you
-- Check out [the blog](https://blog.getdbt.com/) for the latest news on dbt's development and best practices
+## Usage
+
+```bash
+dbt deps
+dbt run
+dbt test
+```
