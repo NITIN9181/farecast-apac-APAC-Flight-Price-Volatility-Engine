@@ -1,0 +1,13 @@
+{
+  "errors": [
+    {
+      "status": 429,
+      "code": 19812,
+      "title": "Too Many Requests",
+      "detail": "Rate limit exceeded. Please wait and retry your request.",
+      "source": {
+        "pointer": "/v2/shopping/flight-offers"
+      }
+    }
+  ]
+}

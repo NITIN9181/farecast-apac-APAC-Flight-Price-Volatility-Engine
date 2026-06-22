@@ -1,0 +1,28 @@
+version: 2
+
+sources:
+  - name: farecast
+    database: "{{ env_var('DBT_GCP_PROJECT', 'your-gcp-project') }}"
+    dataset: farecast
+    tables:
+      - name: flight_fares_raw
+        description: "Raw Amadeus fare snapshots, partitioned by snapshot_date and clustered by route."
+        columns:
+          - name: snapshot_date
+            description: "Date the fare was scraped (UTC)."
+          - name: route
+            description: "Route key like SIN-SYD."
+          - name: origin
+            description: "IATA origin code."
+          - name: destination
+            description: "IATA destination code."
+          - name: departure_date
+            description: "Flight departure date."
+          - name: carrier
+            description: "IATA carrier code."
+          - name: fare_class
+            description: "Fare class (ECONOMY only in v1)."
+          - name: price_usd
+            description: "Fare price in USD."
+          - name: raw_response
+            description: "Full Amadeus API response for auditability."

@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: stg_flight_fares
+    description: "Staging model — clean raw fare data. Filters out null/zero prices."
+    columns:
+      - name: snapshot_date
+        description: "Date the fare was scraped (UTC)."
+        data_tests:
+          - not_null
+      - name: route
+        description: "Route key like SIN-SYD."
+        data_tests:
+          - not_null
+      - name: origin
+        description: "IATA origin code."
+      - name: destination
+        description: "IATA destination code."
+      - name: departure_date
+        description: "Flight departure date."
+        data_tests:
+          - not_null
+      - name: carrier
+        description: "IATA carrier code."
+      - name: fare_class
+        description: "Fare class (ECONOMY only in v1)."
+      - name: price_usd
+        description: "Fare price in USD."
+        data_tests:
+          - not_null

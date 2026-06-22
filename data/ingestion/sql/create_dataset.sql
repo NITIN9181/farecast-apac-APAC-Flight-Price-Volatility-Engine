@@ -1,0 +1,3 @@
+-- Create the farecast dataset in BigQuery.
+-- Run: bq mk --dataset --location=US --description="farecast-apac fare data and ML artifacts" your-gcp-project:farecast
+-- Or use this as reference for the BQ console.

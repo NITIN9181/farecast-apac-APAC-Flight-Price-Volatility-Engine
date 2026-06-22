@@ -1,0 +1,7 @@
+holiday_name,start_date,end_date,affected_routes,type
+Chinese New Year 2026,2026-01-28,2026-02-12,"SIN-SYD,SIN-KUL,NRT-ICN,HKG-NRT,KUL-BKK",festival
+Diwali 2026,2026-10-20,2026-10-22,"DEL-BOM,DEL-SIN,DEL-DXB",festival
+Eid al-Adha 2026,2026-06-06,2026-06-09,"DEL-SIN,DEL-DXB,KUL-BKK,MNL-SIN",festival
+Songkran 2026,2026-04-13,2026-04-16,"BKK-SIN,BKK-HKT,KUL-BKK",festival
+School Holiday SG/MY Q1,2026-03-14,2026-03-22,"SIN-SYD,SIN-KUL,KUL-BKK,BKK-HKT",school_holiday
+School Holiday AU Q3,2026-07-04,2026-07-19,"SYD-MEL,SIN-SYD",school_holiday

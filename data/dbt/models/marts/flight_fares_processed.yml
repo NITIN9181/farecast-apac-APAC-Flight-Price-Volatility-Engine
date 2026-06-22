@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: flight_fares_processed
+    description: >
+      Processed fare data with 7-day price change, direction label (UP/DOWN/FLAT),
+      30-day route volatility, and holiday flags. This is the primary table read by
+      the BQML training query and the aggregated view models.
+    columns:
+      - name: snapshot_date
+        description: "Date the fare was scraped (UTC)."
+        data_tests:
+          - not_null
+      - name: route
+        description: "Route key like SIN-SYD."
+        data_tests:
+          - not_null
+      - name: departure_date
+        description: "Flight departure date."
+        data_tests:
+          - not_null
+      - name: days_to_departure
+        description: "Number of days between snapshot and departure."
+      - name: day_of_week
+        description: "Day of week of departure (1=Sunday)."
+      - name: carrier
+        description: "IATA carrier code."
+      - name: fare_class
+        description: "Fare class."
+      - name: price_usd
+        description: "Fare price in USD."
+      - name: price_lag_7d
+        description: "Price for same route/departure 7 days earlier."
+      - name: price_change_7d_pct
+        description: "Fractional price change over 7 days."
+      - name: price_direction_label
+        description: "UP / DOWN / FLAT — training target for the BQML model."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["UP", "DOWN", "FLAT"]
+      - name: route_volatility_30d
+        description: "30-day rolling stddev of price for the route."
+      - name: is_festival_window
+        description: "True if departure falls within a known APAC festival period for this route."
+      - name: is_school_holiday
+        description: "True if departure falls within a known school holiday period."

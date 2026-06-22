@@ -1,0 +1,20 @@
+# APAC route list for v1. Edit here only — no other file hardcodes routes.
+# Auto-discovery is confirmed for v2 (see AI_WORKFLOW.md D-009).
+routes:
+  - SIN-SYD
+  - KUL-BKK
+  - DEL-BOM
+  - CGK-HND
+  - SIN-KUL
+  - BKK-HKT
+  - DEL-SIN
+  - MNL-SIN
+  - NRT-ICN
+  - SYD-MEL
+  - BKK-SIN
+  - HKG-NRT
+  - KUL-SIN
+  - SIN-HKG
+  - DEL-DXB
+
+departure_window_days: 60   # pull fares for departures up to this many days out
