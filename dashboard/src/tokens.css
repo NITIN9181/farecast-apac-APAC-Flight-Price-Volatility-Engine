@@ -1,0 +1,12 @@
+:root {
+  --tarmac: #14181C;
+  --board: #1F262C;
+  --flap-amber: #F2A93B;
+  --runway-teal: #2BA6A4;
+  --beacon-coral: #E8604A;
+  --fog: #8B95A1;
+  --border-radius-base: 2px;
+  --font-display: 'IBM Plex Mono', monospace;
+  --font-body: 'Inter', sans-serif;
+  --spacing-base: 8px;
+}
