@@ -128,6 +128,11 @@ export default function App() {
             grid-template-columns: 1fr;
           }
         }
+        @media (max-width: 480px) {
+          .app {
+            padding: 16px 8px;
+          }
+        }
       `}</style>
     </div>
   );
