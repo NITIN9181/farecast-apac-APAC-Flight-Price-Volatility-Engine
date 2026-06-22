@@ -46,3 +46,4 @@ DESIGN.md
 SPEC.md
 .agents/
 .claude/
+*.egg-info/
