@@ -1,10 +1,16 @@
 from __future__ import annotations
 
+import logging
 import os
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query
+
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+)
+logger = logging.getLogger("farecast-api")
 from google.cloud import bigquery
 from pydantic import BaseModel
 
@@ -22,13 +28,17 @@ app = FastAPI(title="farecast-apac API", version="1.0.0")
 
 
 def _get_project() -> str:
-    return os.environ.get("GCP_PROJECT") or os.environ.get("DBT_GCP_PROJECT") or ""
+    project = os.environ.get("GCP_PROJECT") or os.environ.get("DBT_GCP_PROJECT") or ""
+    if not project:
+        logger.warning("GCP_PROJECT environment variable not set")
+    return project
 
 
 def _bq() -> bigquery.Client:
     project = _get_project()
     if not project:
         raise HTTPException(status_code=500, detail="GCP_PROJECT not configured")
+    logger.debug("Initializing BigQuery client for project %s", project)
     return bigquery.Client(project=project)
 
 
@@ -165,6 +175,7 @@ def get_recommendation(
 
     freshness = _check_freshness(client)
     if freshness is None:
+        logger.warning("Predictions stale or unavailable for route=%s", route)
         raise HTTPException(
             status_code=503,
             detail={
@@ -195,6 +206,7 @@ def get_recommendation(
     rows = list(client.query(sql, job_config=job_config).result())
 
     if not rows:
+        logger.info("No predictions for route=%s date=%s", route, departure_date)
         raise HTTPException(
             status_code=404,
             detail={
