@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import APACHeatmap from "./components/APACHeatmap";
 import CFARFeeCalculator from "./components/CFARFeeCalculator";
+import ErrorBoundary from "./components/ErrorBoundary";
 import PriceTrendChart from "./components/PriceTrendChart";
 import RouteSearchBar from "./components/RouteSearchBar";
 import VerdictCard from "./components/VerdictCard";
@@ -40,7 +41,7 @@ export default function App() {
       const parts = route.split("-");
       if (parts.length === 2) {
         setRouteOverride(route);
-    const future = new Date();
+        const future = new Date();
         future.setDate(future.getDate() + 30);
         const depDate = future.toISOString().split("T")[0];
 
@@ -66,30 +67,38 @@ export default function App() {
 
       <div className="app-grid">
         <div className="app-left">
-          <VerdictCard
-            data={recommendation}
-            loading={recLoading}
-            error={recError}
-            stale={stale}
-          />
+          <ErrorBoundary>
+            <VerdictCard
+              data={recommendation}
+              loading={recLoading}
+              error={recError}
+              stale={stale}
+            />
+          </ErrorBoundary>
         </div>
         <div className="app-right">
-          <PriceTrendChart
-            historical={historical}
-            predictedRange={predictedRange}
-            loading={trendLoading}
-            error={null}
-          />
-          <APACHeatmap
-            routes={routes}
-            loading={heatLoading}
-            error={heatError}
-            onRouteClick={handleHeatmapClick}
-          />
+          <ErrorBoundary>
+            <PriceTrendChart
+              historical={historical}
+              predictedRange={predictedRange}
+              loading={trendLoading}
+              error={null}
+            />
+          </ErrorBoundary>
+          <ErrorBoundary>
+            <APACHeatmap
+              routes={routes}
+              loading={heatLoading}
+              error={heatError}
+              onRouteClick={handleHeatmapClick}
+            />
+          </ErrorBoundary>
         </div>
       </div>
 
-      <CFARFeeCalculator data={recommendation} loading={recLoading} />
+      <ErrorBoundary>
+        <CFARFeeCalculator data={recommendation} loading={recLoading} />
+      </ErrorBoundary>
 
       <style>{`
         .app {
