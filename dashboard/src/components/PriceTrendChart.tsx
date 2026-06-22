@@ -58,6 +58,8 @@ function mergeData(
   );
 }
 
+PriceTrendChart.displayName = "PriceTrendChart";
+
 export default function PriceTrendChart({
   historical,
   predictedRange,

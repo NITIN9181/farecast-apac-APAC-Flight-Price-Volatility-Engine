@@ -7,6 +7,8 @@ interface Props {
   initialRoute?: string;
 }
 
+RouteSearchBar.displayName = "RouteSearchBar";
+
 export default function RouteSearchBar({ onSearch, loading, initialRoute }: Props) {
   const [origin, setOrigin] = useState(() => initialRoute?.split("-")[0] || "");
   const [destination, setDestination] = useState(

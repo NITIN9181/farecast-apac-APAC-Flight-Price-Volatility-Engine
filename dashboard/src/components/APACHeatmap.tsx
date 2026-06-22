@@ -9,6 +9,8 @@ interface Props {
   onRouteClick: (route: string) => void;
 }
 
+APACHeatmap.displayName = "APACHeatmap";
+
 export default function APACHeatmap({
   routes,
   loading,

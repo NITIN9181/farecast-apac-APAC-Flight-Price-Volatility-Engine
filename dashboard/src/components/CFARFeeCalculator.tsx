@@ -5,6 +5,8 @@ interface Props {
   loading: boolean;
 }
 
+CFARFeeCalculator.displayName = "CFARFeeCalculator";
+
 export default function CFARFeeCalculator({ data, loading }: Props) {
   if (loading && !data) {
     return (

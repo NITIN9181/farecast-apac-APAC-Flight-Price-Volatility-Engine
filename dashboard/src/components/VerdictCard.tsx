@@ -16,6 +16,8 @@ const VERDICT_COLORS: Record<Verdict, string> = {
   WATCH: "var(--fog)",
 };
 
+VerdictCard.displayName = "VerdictCard";
+
 function cycleVerdict(
   target: Verdict,
   onChar: (char: string) => void,
