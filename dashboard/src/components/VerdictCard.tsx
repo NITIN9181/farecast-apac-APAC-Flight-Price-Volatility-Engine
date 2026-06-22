@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { RecommendationResponse } from "../types";
-
-type Verdict = "BUY_NOW" | "WAIT" | "WATCH";
+import type { RecommendationResponse, Verdict } from "../types";
 
 interface Props {
   data: RecommendationResponse | null;
