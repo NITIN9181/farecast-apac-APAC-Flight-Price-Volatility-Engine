@@ -2,10 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  background-color: var(--tarmac);
+}
+
 body {
   margin: 0;
   background-color: var(--tarmac);
   color: white;
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
